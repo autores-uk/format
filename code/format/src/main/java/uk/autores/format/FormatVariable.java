@@ -8,7 +8,7 @@ import java.util.*;
  * Represents indexed variable expression like <code>{1,number,currency}</code>.
  */
 public final class FormatVariable extends Formatter {
-    private static final int MAX_INTERNED = 5
+    private static final int MAX_INTERNED = 5;
     private static final FormatVariable[] INTERNED = new FormatVariable[FmtType.values().length * MAX_INTERNED];
 
     static {
