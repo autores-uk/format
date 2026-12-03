@@ -2,32 +2,32 @@
 // SPDX-License-Identifier: Apache-2.0
 package uk.autores.format;
 
-import java.util.ArrayList;
-import java.util.Locale;
+import java.util.*;
 import java.util.stream.IntStream;
 
 /**
  * Represents indexed variable expression like <code>{1,number,currency}</code>.
  */
 public final class FormatVariable extends Formatter {
-    private static final FormatVariable[] INTERNED;
+    private static final int MAX_INTERNED = 5;
+    private static final Map<FmtType, FormatVariable[]> INTERNED = new EnumMap<>(FmtType.class);
 
     static {
-        var list = new ArrayList<FormatVariable>();
         var types = FmtType.values();
         var buf = new StringBuilder();
-        for (int i = 0; i < 5; i++) {
-            for (var ft : types) {
+        for (var ft : types) {
+            var arr = new FormatVariable[MAX_INTERNED];
+            for (int i = 0; i < MAX_INTERNED; i++) {            
                 buf.append('{').append(i);
                 if (ft != FmtType.NONE) {
                     buf.append(',').append(ft.label());
                 }
                 buf.append('}');
-                list.add(new FormatVariable(buf.toString(), i, ft, FmtStyle.NONE, ""));
+                arr[i] = new FormatVariable(buf.toString(), i, ft, FmtStyle.NONE, "");
                 buf.delete(0, buf.length());
             }
+            INTERNED.put(ft, arr);
         }
-        INTERNED = list.toArray(new FormatVariable[0]);
     }
     
     private final String raw;
@@ -45,8 +45,8 @@ public final class FormatVariable extends Formatter {
     }
 
     static FormatVariable from(String raw, int index, FmtType type, FmtStyle style, String subformat) {
-        if (type == FmtType.NONE && index < INTERNED.length) {
-            return INTERNED[index];
+        if (style == FmtStyle.NONE && index < MAX_INTERNED) {
+            return INTERNED.get(type)[index];
         }
         return new FormatVariable(raw, index, type, style, subformat);
     }
