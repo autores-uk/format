@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package uk.autores.format;
 
-import java.util.*;
+import java.util.Locale;
 
 /**
  * Represents indexed variable expression like <code>{1,number,currency}</code>.
