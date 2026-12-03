@@ -3,16 +3,31 @@
 package uk.autores.format;
 
 import java.util.Locale;
-import java.util.stream.IntStream;
 
 /**
  * Represents indexed variable expression like <code>{1,number,currency}</code>.
  */
 public final class FormatVariable extends Formatter {
-    private static final FormatVariable[] INTERNED = IntStream.range(0, 5)
-            .mapToObj(FormatVariable::intern)
-            .toArray(FormatVariable[]::new);
+    private static final int MAX_INTERNED = 5;
+    private static final FormatVariable[] INTERNED = new FormatVariable[FmtType.values().length * MAX_INTERNED];
 
+    static {
+        var types = FmtType.values();
+        var buf = new StringBuilder();
+        for (var ft : types) {
+            int offset = MAX_INTERNED * ft.ordinal();
+            for (int i = 0; i < MAX_INTERNED; i++) {            
+                buf.append('{').append(i);
+                if (ft != FmtType.NONE) {
+                    buf.append(',').append(ft.label());
+                }
+                buf.append('}');
+                INTERNED[offset + i] = new FormatVariable(buf.toString(), i, ft, FmtStyle.NONE, "");
+                buf.delete(0, buf.length());
+            }
+        }
+    }
+    
     private final String raw;
     private final int index;
     private final FmtType type;
@@ -27,13 +42,13 @@ public final class FormatVariable extends Formatter {
         this.subformat = subformat;
     }
 
-    private static FormatVariable intern(int index) {
-        return new FormatVariable("{" + index + "}", index, FmtType.NONE, FmtStyle.NONE, "");
-    }
-
     static FormatVariable from(String raw, int index, FmtType type, FmtStyle style, String subformat) {
-        if (type == FmtType.NONE && index < INTERNED.length) {
-            return INTERNED[index];
+        if (style == FmtStyle.NONE && index < MAX_INTERNED) {
+            int offset = MAX_INTERNED * type.ordinal();
+            var itrnd = INTERNED[offset + index];
+            if (itrnd.raw.equals(raw)) {
+                return itrnd;
+            }
         }
         return new FormatVariable(raw, index, type, style, subformat);
     }
