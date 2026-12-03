@@ -3,7 +3,6 @@
 package uk.autores.format;
 
 import java.util.*;
-import java.util.stream.IntStream;
 
 /**
  * Represents indexed variable expression like <code>{1,number,currency}</code>.
