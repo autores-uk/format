@@ -10,6 +10,7 @@ import java.util.stream.IntStream;
  */
 public final class FormatVariable extends Formatter {
     private static final int MAX_INTERNED = 5;
+    // TODO: flat array
     private static final Map<FmtType, FormatVariable[]> INTERNED = new EnumMap<>(FmtType.class);
 
     static {
@@ -46,7 +47,10 @@ public final class FormatVariable extends Formatter {
 
     static FormatVariable from(String raw, int index, FmtType type, FmtStyle style, String subformat) {
         if (style == FmtStyle.NONE && index < MAX_INTERNED) {
-            return INTERNED.get(type)[index];
+            var itrnd = INTERNED.get(type)[index];
+            if (itrnd.raw.equals(raw)) {
+                return itrnd;
+            }
         }
         return new FormatVariable(raw, index, type, style, subformat);
     }
