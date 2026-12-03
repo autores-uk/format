@@ -8,25 +8,23 @@ import java.util.*;
  * Represents indexed variable expression like <code>{1,number,currency}</code>.
  */
 public final class FormatVariable extends Formatter {
-    private static final int MAX_INTERNED = 5;
-    // TODO: flat array
-    private static final Map<FmtType, FormatVariable[]> INTERNED = new EnumMap<>(FmtType.class);
+    private static final int MAX_INTERNED = 5
+    private static final FormatVariable[] INTERNED = new FormatVariable[FmtType.values().length * MAX_INTERNED];
 
     static {
         var types = FmtType.values();
         var buf = new StringBuilder();
         for (var ft : types) {
-            var arr = new FormatVariable[MAX_INTERNED];
+            int offset = MAX_INTERNED * ft.ordinal();
             for (int i = 0; i < MAX_INTERNED; i++) {            
                 buf.append('{').append(i);
                 if (ft != FmtType.NONE) {
                     buf.append(',').append(ft.label());
                 }
                 buf.append('}');
-                arr[i] = new FormatVariable(buf.toString(), i, ft, FmtStyle.NONE, "");
+                INTERNED[offset + i] = new FormatVariable(buf.toString(), i, ft, FmtStyle.NONE, "");
                 buf.delete(0, buf.length());
             }
-            INTERNED.put(ft, arr);
         }
     }
     
@@ -46,7 +44,8 @@ public final class FormatVariable extends Formatter {
 
     static FormatVariable from(String raw, int index, FmtType type, FmtStyle style, String subformat) {
         if (style == FmtStyle.NONE && index < MAX_INTERNED) {
-            var itrnd = INTERNED.get(type)[index];
+            int offset = MAX_INTERNED * type.ordinal();
+            var itrnd = INTERNED[offset + index];
             if (itrnd.raw.equals(raw)) {
                 return itrnd;
             }
