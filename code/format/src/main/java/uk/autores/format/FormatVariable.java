@@ -26,15 +26,24 @@ public final class FormatVariable extends Formatter {
     }
 
     static FormatVariable from(String raw, int index, FmtType type, FmtStyle style, String subformat) {
-        if (style == FmtStyle.NONE && index < MAX_INTERNED) {
-            var itrnd = interned(index, type);
-            if (itrnd.raw.equals(raw)) {
-                return itrnd;
-            }
+        if (style == FmtStyle.NONE && index < MAX_INTERNED && match(raw, type) {
+            return interned(index, type);
         }
         return new FormatVariable(raw, index, type, style, subformat);
     }
 
+    private static boolean match(String raw, FmtType type) {
+        if (type != FmtType.NONE) {
+            var label = type.label();
+            for (int i = 0, l = label.length(); i < l; i++) {
+                if (label.charAt(i) != raw.charAt(i + 3)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+    
     private static FormatVariable interned(int index, FmtType type) {
         int offset = MAX_INTERNED * type.ordinal() + index;
         var fv = INTERNED[offset];
@@ -42,10 +51,10 @@ public final class FormatVariable extends Formatter {
             synchronized(INTERNED) {
                 var expr = "{" + index;
                 if (type != FmtType.NONE) {
-                    expr += ',' + ft.label();
+                    expr += ',' + type.label();
                 }
                 expr += '}';
-                fv = new FormatVariable(expr, index, ft, FmtStyle.NONE, "");
+                fv = new FormatVariable(expr, index, type, FmtStyle.NONE, "");
                 INTERNED[offset] = fv;
             }
         }
