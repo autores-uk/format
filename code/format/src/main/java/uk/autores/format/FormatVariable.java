@@ -11,23 +11,6 @@ public final class FormatVariable extends Formatter {
     private static final int MAX_INTERNED = 5;
     private static final FormatVariable[] INTERNED = new FormatVariable[FmtType.values().length * MAX_INTERNED];
 
-    static {
-        var types = FmtType.values();
-        var buf = new StringBuilder();
-        for (var ft : types) {
-            int offset = MAX_INTERNED * ft.ordinal();
-            for (int i = 0; i < MAX_INTERNED; i++) {            
-                buf.append('{').append(i);
-                if (ft != FmtType.NONE) {
-                    buf.append(',').append(ft.label());
-                }
-                buf.append('}');
-                INTERNED[offset + i] = new FormatVariable(buf.toString(), i, ft, FmtStyle.NONE, "");
-                buf.delete(0, buf.length());
-            }
-        }
-    }
-    
     private final String raw;
     private final int index;
     private final FmtType type;
@@ -44,13 +27,29 @@ public final class FormatVariable extends Formatter {
 
     static FormatVariable from(String raw, int index, FmtType type, FmtStyle style, String subformat) {
         if (style == FmtStyle.NONE && index < MAX_INTERNED) {
-            int offset = MAX_INTERNED * type.ordinal();
-            var itrnd = INTERNED[offset + index];
+            var itrnd = interned(raw, index, type);
             if (itrnd.raw.equals(raw)) {
                 return itrnd;
             }
         }
         return new FormatVariable(raw, index, type, style, subformat);
+    }
+
+    private static FormatVariable interned(String raw, int index, FmtType type) {
+        int offset = MAX_INTERNED * ft.ordinal() + index;
+        var fv = INTERNED[offset];
+        if (fv == null) {
+            synchronized(INTERNED) {
+                var expr = "{" + i;
+                if (ft != FmtType.NONE) {
+                    expr += ',' + ft.label();
+                }
+                expr += '}';
+                fv = new FormatVariable(expr, i, ft, FmtStyle.NONE, "");
+                INTERNED[offset] = fv;
+            }
+        }
+        return fv;
     }
 
     /**
