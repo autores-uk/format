@@ -41,7 +41,7 @@ public final class FormatVariable extends Formatter {
         if (fv == null) {
             synchronized(INTERNED) {
                 var expr = "{" + index;
-                if (ft != FmtType.NONE) {
+                if (type != FmtType.NONE) {
                     expr += ',' + ft.label();
                 }
                 expr += '}';
