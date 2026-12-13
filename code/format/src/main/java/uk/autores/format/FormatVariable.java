@@ -11,23 +11,6 @@ public final class FormatVariable extends Formatter {
     private static final int MAX_INTERNED = 5;
     private static final FormatVariable[] INTERNED = new FormatVariable[FmtType.values().length * MAX_INTERNED];
 
-    static {
-        var types = FmtType.values();
-        var buf = new StringBuilder();
-        for (var ft : types) {
-            int offset = MAX_INTERNED * ft.ordinal();
-            for (int i = 0; i < MAX_INTERNED; i++) {            
-                buf.append('{').append(i);
-                if (ft != FmtType.NONE) {
-                    buf.append(',').append(ft.label());
-                }
-                buf.append('}');
-                INTERNED[offset + i] = new FormatVariable(buf.toString(), i, ft, FmtStyle.NONE, "");
-                buf.delete(0, buf.length());
-            }
-        }
-    }
-    
     private final String raw;
     private final int index;
     private final FmtType type;
@@ -43,14 +26,39 @@ public final class FormatVariable extends Formatter {
     }
 
     static FormatVariable from(String raw, int index, FmtType type, FmtStyle style, String subformat) {
-        if (style == FmtStyle.NONE && index < MAX_INTERNED) {
-            int offset = MAX_INTERNED * type.ordinal();
-            var itrnd = INTERNED[offset + index];
-            if (itrnd.raw.equals(raw)) {
-                return itrnd;
-            }
+        if (style == FmtStyle.NONE && index < MAX_INTERNED && match(raw, type)) {
+            return interned(index, type);
         }
         return new FormatVariable(raw, index, type, style, subformat);
+    }
+
+    private static boolean match(String raw, FmtType type) {
+        if (type != FmtType.NONE) {
+            var label = type.label();
+            for (int i = 0, l = label.length(); i < l; i++) {
+                if (label.charAt(i) != raw.charAt(i + 3)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+    
+    private static FormatVariable interned(int index, FmtType type) {
+        int offset = MAX_INTERNED * type.ordinal() + index;
+        var fv = INTERNED[offset];
+        if (fv == null) {
+            synchronized(INTERNED) {
+                var expr = "{" + index;
+                if (type != FmtType.NONE) {
+                    expr += ',' + type.label();
+                }
+                expr += '}';
+                fv = new FormatVariable(expr, index, type, FmtStyle.NONE, "");
+                INTERNED[offset] = fv;
+            }
+        }
+        return fv;
     }
 
     /**
