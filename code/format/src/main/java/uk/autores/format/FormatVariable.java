@@ -26,7 +26,7 @@ public final class FormatVariable extends Formatter {
     }
 
     static FormatVariable from(String raw, int index, FmtType type, FmtStyle style, String subformat) {
-        if (style == FmtStyle.NONE && index < MAX_INTERNED && match(raw, type) {
+        if (style == FmtStyle.NONE && index < MAX_INTERNED && match(raw, type)) {
             return interned(index, type);
         }
         return new FormatVariable(raw, index, type, style, subformat);
